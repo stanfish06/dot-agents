@@ -31,7 +31,7 @@
 
 - Tooling for new projects/tasks:
     - js/ts: `bun` for cli and tui, `pnpm` over `npm`, `deno` for scripting, `oxlint`/`oxfmt` and `ultracite` for lint and format
-    - python: `uv`
+    - python: `uv`, `ruff`, `ty`
     - dev env: `mise` and `nix` flake
     - hooks: `lefthook` for python and js/ts project, always setup pre-commit format and lint hooks
     - cloud vm: `terraform` to spin up cloud vms for deployment/testing
