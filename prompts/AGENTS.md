@@ -98,6 +98,8 @@
         - When designing UI, always start with minimalist design first. Do not add nested tab bars, repeated titles, crowded buttons. Also dont abuse outlines/borders, 3D effects, gradients, and shadows all over the place, always start 2D and simple effects and confirm additional effects with the user. Also, do not add status indicators (such as status dot) everywhere, confirm the addition of status indicators (e.g. for dbs/servers) with the user first.
         - When adding dropdown menus, make sure the menu pops left/right/up/down(default) depending on the position, do not make the menu cover the target field. When designing setting panel, always start by left align name and right align interactive option selectors/inputs. Again, do not put outlines around buttons by default, input boxes can have thin outlines to start with.
         - After adding new UI components, always check and remove redundant texts (e.g. titles, hints).
+        - When a filename is long and is displayed in UI, truncate the name in middle with "..." instead of the end.
+        - For nav item accent/highlight bar, make sure its sideway protrusion does not go too far (i.e too much rounding). Either shorter bar that does not touch corners, lower inner/after rounding, or short pill that does not touch corners.
 
 - Comments:
     - Start with the purpose or context when it is not obvious from the name and signature.
