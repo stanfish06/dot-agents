@@ -7,11 +7,10 @@ The CLI writes structure and checks it. It never calls a model: content is writt
 ## Install
 
 ```bash
-cd spec/agentdoc
-bun install
-bun run build                       # dist/agentdoc, a single binary
-ln -sfn "$PWD/dist/agentdoc" ~/.local/bin/agentdoc
+spec/agentdoc/scripts/install.sh    # bun install, build dist/agentdoc, link it into ~/.local/bin
 ```
+
+`BIN_DIR=/some/dir` links it elsewhere. Re-run after pulling changes; the link keeps pointing at the rebuilt binary.
 
 ## Use
 
