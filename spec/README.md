@@ -346,7 +346,8 @@ Possible next steps (none required yet):
 
 - [ ] Decision note: when to use local `/spec` vs OpenSpec vs Spec Kit
 - [ ] Minimal templates (`SPEC.md`, domain living-spec stub, change delta stub)
-- [ ] Optional scripts that validate “a project has a front-door spec”
+- [x] Scaffold and validate a project's agent doc layout: `agentdoc/` (see
+  `agentdoc/README.md`); `adopt` for existing repos is not built yet
 - [ ] Wire examples into `prompts/` or skills without duplicating gstack/cavekit
 
 ---

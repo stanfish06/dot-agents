@@ -79,8 +79,12 @@ Personal configuration for coding agents.
   to disk into one DuckDB file and reports tool calls, skill usage, prompts, and
   tokens per harness, session, or project. See "Telemetry" below.
 - `scripts/` - reserved for install, refresh, and validation helpers.
-- `spec/` - notes and future harness experiments for spec-driven development
-  (catalog of mainstream SDD tools, local templates later). See `spec/README.md`.
+- `spec/` - notes and harness experiments for spec-driven development
+  (catalog of mainstream SDD tools). See `spec/README.md`.
+- `spec/agentdoc/` - `agentdoc` CLI (bun): scaffolds and checks the agent doc
+  layout of a software project (root and module `AGENTS.md`, architecture,
+  decision records, testing). Built to `spec/agentdoc/dist/agentdoc` and linked
+  to `~/.local/bin/agentdoc`. See `spec/agentdoc/README.md`.
 - `docs/sources.md` - notes from the reference repos and the local import.
 
 ## Install
