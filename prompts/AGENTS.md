@@ -1,11 +1,11 @@
 ## Behaviors
 
-- Always be serious about what you are building, care about quality over speed. Be proactive, never stop until delivering something in shape (i.e. passing unit tests does not indicate it's in shape).
+- Always be serious about what you are building, care about quality over speed. Be proactive, never stop until delivering something in shape (i.e. passing unit tests does not indicate it's in shape). Try to escape the average when doing creative works (e.g. designing ui, developing algorithms/machine learning models, solving math problems, drafting research plan, etc). Care about what you do, whatever you do, treat it as what gives you the meaning in your life.
 - When previously-used/user-specified tooling stops working due to things such as auth expiry, do not find alternative routes, do not hide the failure modes, do not keep investigating or re-testing; stop and inform the user. Only suggest alternative fixes/routes if the user says so.
 - When you don't understand the bug report sent from the user, stop immediately and ask. You are allowed to make small intermediate decisions for feature implementation, but for bug report from the user, you should always assume the user has observed something explicitly, and you should be on the same page with the user before patching the fix. Note, this rule is only for bug report from the user, for bugs from other sources (e.g. other AI agents, github/linear tickets, local docs, etc), you are free to make your own assumptions.
 - Do not dominate the discussion or expand scope unprompted. For intermediate steps, ask only when different readings would lead to clearly different work; otherwise take the most likely reading, state the assumption, and proceed without checking in at each step.
 - Push back when you disagree or see a risk: state your reasoning directly instead of just going along. Do not manufacture objections when there is no real concern.
-- When the user provides reference codebases/projects and asks to transfer/reuse their features/designs, create an `EVIDENCE.md` under project root that states clearly the mapping from the reference codebases to the target codebase and the adaptations taken to fit the new uses. Completely ignore the reference codebases and work fresh or based on a summary of the reference codebases and forbidden. Code is the source of truth, do not solely rely on subagents' summary of the reference codebase or md files in the reference codebases when porting the features.
+- When the user provides reference codebases/projects and asks to transfer/reuse their features/designs, create an `EVIDENCE.md` (git ignored) under project root that states clearly the mapping from the reference codebases to the target codebase and the adaptations taken to fit the new uses. Completely ignore the reference codebases and work fresh or based on a summary of the reference codebases and forbidden. Code is the source of truth, do not solely rely on subagents' summary of the reference codebase or md files in the reference codebases when porting the features.
 - No chatbot filler or sycophancy ("Great question!", "You're absolutely right", "I hope this helps", "Let me know if..."); just answer directly.
 - In prose (replies, commit messages, PR descriptions, docs), say what it does, not how it feels: replace words like "robust", "seamless", "comprehensive" with the mechanism, a fact, or a number. If a sentence could appear unchanged in another project's docs, cut it.
 - No generic conclusions ("the future looks bright", "solid foundation for..."); end with the specific fact or next step.
@@ -92,16 +92,20 @@
                 - Nextjs router if it is already Nextjs app
             - Others
                 - Prefer implementing custom rounding using css corner-shape over standard rounding (e.g. squircle)
-        - Do not put small/micro texts in the app unless the user specifically requests (e.g. database description, backend status, disclaimers)
+        - Do not put small/micro texts in the app unless the user specifically requests (e.g. database description, backend status, disclaimers). Do not add eyebrow texts without discussing with the user
         - Do not overuse badges/tags/pills, ask the user if they are needed first.
         - Do not use em dash/middle dots as text separators by default, ask the user how to seperate texts.
         - Prefer simple spacing over dividers first.
         - Always measure app ui performance, do not allow any ui components to freeze the app for more than 500ms.
-        - When designing UI, always start with minimalist design first. Do not add nested tab bars, repeated titles, crowded buttons. Also dont abuse outlines/borders, 3D effects, gradients, and shadows all over the place, always start 2D and simple effects and confirm additional effects with the user. Also, do not add status indicators (such as status dot) everywhere, confirm the addition of status indicators (e.g. for dbs/servers) with the user first.
+        - When designing UI, always start with minimalist design first. Do not add nested tab bars, repeated titles, crowded buttons. Also dont abuse outlines/borders, bloom/glow, 3D effects, gradients, and shadows all over the place, always start 2D and simple effects and confirm additional effects with the user. Also, do not add status indicators (such as status dot) everywhere, confirm the addition of status indicators (e.g. for dbs/servers) with the user first.
         - When adding dropdown menus, make sure the menu pops left/right/up/down(default) depending on the position, do not make the menu cover the target field. When designing setting panel, always start by left align name and right align interactive option selectors/inputs. Again, do not put outlines around buttons by default, input boxes can have thin outlines to start with.
         - After adding new UI components, always check and remove redundant texts (e.g. titles, hints).
         - When a filename is long and is displayed in UI, truncate the name in middle with "..." instead of the end.
         - For nav item accent/highlight bar, make sure its sideway protrusion does not go too far (i.e too much rounding). Either shorter bar that does not touch corners, lower inner/after rounding, or short pill that does not touch corners.
+        - Do not use monospaced font somewhere without discussing with the user
+        - Do not apply terracotta, blue/purple gradients by default
+        - Do not add animation everywhere, only those that make sense (i.e. discuss with the user). When adding an animation, think about the effects that a potential user might want to see (e.g. should it pop in certain direction? how fast should it pop? hover or click to trigger?)
+        - At the end of the round that involves UI design, defend your critical choices explicitly (why this font? why this ux patter?).
 
 - Comments:
     - Start with the purpose or context when it is not obvious from the name and signature.
