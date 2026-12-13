@@ -15,6 +15,25 @@ harness-telemetry report sessions --project APImanac --limit 10
 harness-telemetry sql "select * from sources order by ingested_at desc limit 5"
 ```
 
+The database is `$XDG_DATA_HOME/dot-agents/telemetry.duckdb`. Set
+`DOT_AGENTS_TELEMETRY_DB` to use another path.
+
+## Stores
+
+Nothing runs inside the harnesses. The parsers only read files that are already
+on disk. Cursor is not parsed yet.
+
+| Harness | Store | Skill signal |
+|---|---|---|
+| Claude Code | `~/.claude/projects/**/*.jsonl` | `Skill` tool call (`invoke`) |
+| Codex | `~/.codex/sessions/**/rollout-*.jsonl` | `SKILL.md` path in a tool call (`read`) |
+| opencode | `~/.local/share/opencode/opencode.db` | `skill` tool call (`invoke`) |
+| Kilo | `~/.local/share/kilo/kilo.db` | `skill` tool call (`invoke`) |
+| Pi | `~/.pi/agent/sessions/**/*.jsonl` | `SKILL.md` path in a tool call (`read`) |
+
+Codex and Pi have no native skill tool, so a skill counts there whenever a tool
+call mentions `<name>/SKILL.md`. That measures reads, not invocations.
+
 ## Tables
 
 - `sessions` - one row per harness session: `harness`, `session_id`, `started_at`,

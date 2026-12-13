@@ -1,8 +1,10 @@
-# Source Notes
+# Source notes
+
+Where imported content came from and what was left out. For install targets, read `docs/architecture.md` (Install targets).
 
 Reference repos were inspected with `opensrc` on 2026-06-12.
 
-## Reference Layouts
+## Reference layouts
 
 `addyosmani/agent-skills` keeps portable skills in `skills/`, Claude slash
 commands in `.claude/commands/`, plugin metadata in `.claude-plugin/`, reusable
@@ -23,7 +25,7 @@ The useful shared pattern is separation by responsibility:
 - install/sync scripts
 - tests and docs
 
-## Local Import
+## Local import
 
 Imported from Claude:
 
@@ -39,16 +41,12 @@ Imported from Codex:
 - `~/.codex/rules/default.rules`
 - `~/.codex/skills/hatch-pet`
 
-Added as a submodule:
-
-- `skills/` -> `git@github.com:stanfish06/skillquarium.git`
-
 Imported from `addyosmani/agent-skills`:
 
-- 23 production engineering skills into the `skills/` submodule. The duplicate
+- 23 production engineering skills, into the skillquarium vault (D3). The duplicate
   `test-driven-development` skill was skipped in favor of the vault's existing
   Superpowers version.
-- Claude slash commands under `claude/commands/agent-skills/`.
+- Claude slash commands under `harnesses/claude/commands/agent-skills/`.
 - Specialist personas under `agents/`.
 - Claude hook scripts and docs under `hooks/`.
 
@@ -57,64 +55,44 @@ Imported from `obra/superpowers`:
 - Session-start hook bootstrap and cross-platform hook runner under `hooks/`.
 - Hook JSON examples for Claude and Cursor under `hooks/`.
 
+Imported from `bytedance/deer-flow` 2.0 (MIT):
+
+- Prompt templates under `prompts/system-prompts/deer-flow/`. Its `skills/public`
+  set belongs in the `stanfish06/skillquarium` vault, not here.
+
 Imported from `stanfish06/my-configs`:
 
 - Claude notification and stop-summary hook behavior from
   `claude/settings.json` and `claude/stop-summary.sh`.
 - Codex stop-summary hook behavior from `codex/hooks.json` and
   `codex/stop-summary-claude.sh`.
-- Pi agent theme from `pi-agent/themes/mypi.json`, installed as
-  `~/.pi/agent/themes/mypi.json`.
-
-Added for Pi:
-
-- `pi-agent/AGENTS.md` — global instructions installed as
-  `~/.pi/agent/AGENTS.md`. Pi loads this at startup along with parent and
-  project `AGENTS.md` / `CLAUDE.md` files.
+- Pi agent theme, `harnesses/pi-agent/themes/mypi.json`. The opencode theme is the
+  same theme in opencode's format.
 
 Imported from Kilo Code docs (https://kilocode.ai/docs):
 
-- `kilo/kilo.jsonc` — global Kilo Code config wired for the OpenRouter
-  provider (BYOK). The provider is enabled via `enabled_providers`, the API
-  key is read from the `OPENROUTER_API_KEY` env var (never committed), and
-  per-model `options` are forwarded to OpenRouter as
-  `providerOptions.openrouter` (transforms + provider routing). Installed as
-  `~/.config/kilo/kilo.jsonc`.
-- `kilo/AGENTS.md` — global instructions installed as
-  `~/.config/kilo/AGENTS.md`.
+- `harnesses/kilo/kilo.jsonc`: global Kilo Code config wired for the OpenRouter
+  provider (BYOK). The provider is enabled via `enabled_providers`, the API key is
+  read from the `OPENROUTER_API_KEY` env var (never committed), and per-model
+  `options` are forwarded to OpenRouter as `providerOptions.openrouter`
+  (transforms and provider routing).
 
 Added for Cursor:
 
-- `cursor/rules/*.mdc` — Codex `AGENTS.md` split into always-on user rules
-  (`behaviors`, `dev`, `skills`, `context-hygiene`). Installed as
-  `~/.cursor/rules/*.mdc`. Cursor docs do not load `~/.cursor/AGENTS.md`;
-  Help lists `~/.cursor/rules` as the machine-local user-rule path. Account
-  User Rules in Customize → Rules are not files and are not installed.
-  Project `AGENTS.md` / `.cursor/rules` stay in each repo.
-- `cursor/cli-config.json` — durable CLI settings imported from
-  `~/.cursor/cli-config.json`, with auth, privacy, and server caches
-  stripped. `approvalMode` is `unrestricted` (Run Everything / `--yolo`).
-  Installed as a copy to `~/.cursor/cli-config.json` so the CLI can rewrite
-  runtime fields without dirtying git.
+- `harnesses/cursor/cli-config.json`: durable CLI settings imported from
+  `~/.cursor/cli-config.json`, with auth, privacy and server caches stripped.
+- Cursor docs do not load `~/.cursor/AGENTS.md`; Help lists `~/.cursor/rules` as
+  the machine-local user-rule path. Account User Rules in Customize → Rules are
+  not files and are not installed.
 
 Added for Antigravity (agy):
 
-- `agy/settings.json` — durable CLI settings imported from
-  `~/.gemini/antigravity-cli/settings.json`, with machine-specific
-  `trustedWorkspaces` preserved at install time. `toolPermission` is
-  `always-proceed` (same effect as `--dangerously-skip-permissions`; other
-  values are `request-review`, `strict`, `proceed-in-sandbox`).
-- `agy/keybindings.json` — custom keyboard shortcuts imported from
-  `~/.gemini/antigravity-cli/keybindings.json`. Installed as a symlink to
+- `harnesses/agy/settings.json`: durable CLI settings imported from
+  `~/.gemini/antigravity-cli/settings.json`. Other values for `toolPermission` are
+  `request-review`, `strict` and `proceed-in-sandbox`.
+- `harnesses/agy/keybindings.json`: keyboard shortcuts imported from
   `~/.gemini/antigravity-cli/keybindings.json`.
-- `agy/skills.json` — progressive skill discovery configuration pointing to
-  `~/.agents/skills`. Installed as a symlink to `~/.gemini/config/skills.json`.
-- Global instructions linked to `~/.gemini/GEMINI.md` and
-  `~/.gemini/config/rules/AGENTS.md`.
-- Specialist personas linked to `~/.gemini/config/agents/*.md`.
-- Live prompts linked to `~/.gemini/config/workflows/*.md`.
-- APImanac skill linked to `~/.gemini/config/skills/apimanac/SKILL.md` and
-  `apimanac mcp` stdio server merged into `~/.gemini/config/mcp_config.json`.
+- `harnesses/agy/skills.json`: points skill discovery at `~/.agents/skills`.
 
 Intentionally excluded:
 

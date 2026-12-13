@@ -10,7 +10,7 @@ Where each part of agentdoc comes from and what changed on the way. Sources, rea
 | curling-dev | agentdoc | Adaptation |
 | --- | --- | --- |
 | `AGENTS.md` (15 lines: product, doc routes, modules, Makefile) | `templates/root-agents.md` | Modules become a bullet list under `## Modules` so `add module` can append; the no-AI-attribution commit and PR rule kept as its own section; the PR body format rule dropped |
-| `backend/AGENTS.md` etc.: purpose, "Read `docs/architecture.md` (Sections) and records D2 to D6", Layout, Rules | `templates/module-agents.md`; `section-ref`, `decision-ref` rules; walk test | The reading-list form became the citation syntax that `check` parses and `--walk` counts |
+| `backend/AGENTS.md` etc.: purpose, "Read `docs/architecture.md` (sections) and records D2 to D6", Layout, Rules | `templates/module-agents.md`; `section-ref`, `decision-ref` rules; walk test | The reading-list form became the citation syntax that `check` parses and `--walk` counts |
 | `CLAUDE.md -> AGENTS.md` symlinks in every folder | `init`/`add module` symlinks; `entry-pointer` rule | Also accepts a file holding `@AGENTS.md` (ICM's form) |
 | `docs/AGENTS.md` documentation standard | `templates/docs-agents.md`; `lang-pair`, `date-line` rules | English only by default; the en/zh rule is written only with `--lang` |
 | `docs/design.md`: index table (ID, decision, instead of) + records with Context, Decision, Alternatives, Consequences | `templates/design.md`, `templates/decision.md`; `add decision`, `index`, `decision-index` | The table is generated from record headings; "instead of" cells are kept across rebuilds |

@@ -51,7 +51,7 @@ harness-telemetry/.venv/
 graphify-out/
 **/graphify-out/
 
-# Docs
-docs/
+# Local planning notes
+/docs/plans/
 
 __pycache__

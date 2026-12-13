@@ -1,4 +1,2 @@
 node_modules/
 dist/
-# the repo root ignores every docs/ folder; fixtures and golden trees need theirs
-!docs/

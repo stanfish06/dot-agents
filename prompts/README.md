@@ -2,12 +2,11 @@
 
 ## Global instructions
 
-`AGENTS.md` here is the single source for every harness's global instructions.
-`scripts/install.sh` symlinks it to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
-`~/.pi/agent/AGENTS.md`, `~/.config/opencode/AGENTS.md`,
-`~/.config/kilo/AGENTS.md`, and `~/.grok/AGENTS.md`. Cursor only reads `.mdc`
-rules with frontmatter, so the installer writes a rendered copy to
-`~/.cursor/rules/agents.mdc`; rerun the installer after editing to refresh it.
+`AGENTS.md` here is the single source for every agent's global instructions. It is
+installed content, not a guide to this folder. `scripts/install.sh` joins it with the
+optional `host.md` and links the result into each agent's home; rerun the installer
+after editing either file. [docs/architecture.md](../docs/architecture.md#global-instructions)
+shows how and where.
 
 ## System prompts
 
@@ -56,10 +55,12 @@ surface:
 - Pi: `~/.pi/agent/prompts/<name>.md`, invoked as `/<name>`.
 - Claude: `~/.claude/commands/<name>.md`, invoked as `/<name>`.
 - opencode: `~/.config/opencode/command/<name>.md`, invoked as `/<name>`.
+- Antigravity: `~/.gemini/config/workflows/<name>.md`.
+- DeepSeek Harness: `$DSH_HOME/skills/<name>/SKILL.md`, invoked as `/<name>`.
 - Codex: a regular copy at `~/.codex/skills/<name>/SKILL.md`, invoked with
   `$<name>` or selected from the `/` menu.
 
-Claude, Pi, and opencode receive symlinks to the canonical files. Codex receives
+Every agent except Codex receives symlinks to the canonical files. Codex receives
 regular installed copies because its skill loader does not discover a symlinked
 `SKILL.md`. Rerun `scripts/install.sh` after editing a live prompt to refresh
 the Codex copies.

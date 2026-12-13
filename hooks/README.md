@@ -29,6 +29,9 @@ Opt-in lifecycle hooks for agent harnesses.
   `:terminal` buffer reports on screen. The receiving half lives in the nvim
   config rather than this repo, so the hook no-ops where it is absent.
 
+Both session-start bootstraps read their skill from `~/.agents/skills`. Set
+`SKILLS_DIR` to use another folder.
+
 Do not enable both session-start bootstraps unless you intentionally want both
 meta-skill introductions in every session. Keep hook caches out of git:
 `.claude/sdd-cache/` and `.claude/.simplify-ignore-cache/`.

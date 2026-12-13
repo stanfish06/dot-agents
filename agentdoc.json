@@ -1,0 +1,46 @@
+{
+  "name": "dot-agents",
+  "langs": [
+    "en"
+  ],
+  "modules": [
+    {
+      "path": "harnesses",
+      "stack": "config files per agent"
+    },
+    {
+      "path": "scripts",
+      "stack": "bash installer and tests"
+    },
+    {
+      "path": "hooks",
+      "stack": "bash hook scripts"
+    },
+    {
+      "path": "apis",
+      "stack": "APImanac catalog, YAML"
+    },
+    {
+      "path": "harness-telemetry",
+      "stack": "Python, uv, DuckDB"
+    },
+    {
+      "path": "spec/agentdoc",
+      "stack": "TypeScript, bun"
+    }
+  ],
+  "skip": [
+    "node_modules",
+    "vendor",
+    "vendors",
+    "third_party",
+    "dist",
+    "build",
+    "target",
+    ".git",
+    ".venv",
+    "prompts",
+    "templates",
+    "test"
+  ]
+}

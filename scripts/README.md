@@ -1,49 +1,31 @@
 # Scripts
 
-Install, refresh, and validation helpers.
-
 ## Install
 
-Run the master installer from the repo root:
+Run the installer from the repo root:
 
 ```bash
+./scripts/install.sh --dry-run    # print actions without changing files
 ./scripts/install.sh
+./scripts/install.sh --help       # every flag
 ```
 
-Useful options:
+| Flag | Effect |
+| --- | --- |
+| `--skip-<agent>` | Skip one agent: `claude`, `codex`, `pi`, `opencode`, `kilo`, `grok`, `cursor`, `agy` or `dsh` |
+| `--skip-apimanac` | Skip the APImanac skill, config and MCP server |
+| `--skip-prompts` | Skip the live prompts |
+| `--skip-telemetry` | Skip the `harness-telemetry` CLI |
+| `--skip-config` | Skip everything; the installer exits without changes |
+| `--force` | Delete existing files at target paths instead of backing them up |
 
-```bash
-./scripts/install.sh --dry-run
-./scripts/install.sh --skip-skills
-./scripts/install.sh --skip-config
-./scripts/install.sh --skip-claude
-./scripts/install.sh --skip-codex
-./scripts/install.sh --skip-pi
-./scripts/install.sh --skip-opencode
-./scripts/install.sh --skip-kilo
-./scripts/install.sh --skip-grok
-./scripts/install.sh --skip-cursor
-./scripts/install.sh --skip-agy
-./scripts/install.sh --skip-dsh
-./scripts/install.sh --skip-apimanac
-./scripts/install.sh --extras gstack
-./scripts/install.sh --extras career
-./scripts/install.sh --extras all
-```
+Set `APIMANAC_SKILL_URL` to fetch the APImanac skill from another URL. Set `DSH_HOME` if DeepSeek Harness does not live in `~/.dsh`.
 
-The installer initializes the `skills/` submodule, delegates skill installation
-to `skills/install-skills.sh`, appends optional gitignored `host.md` content to
-`prompts/AGENTS.md`, writes the combined instructions to
-`$XDG_CONFIG_HOME/dot-agents/AGENTS.md` (default `~/.config/dot-agents/AGENTS.md`),
-and symlinks that file to every harness's global instructions path (rendered as
-`~/.cursor/rules/agents.mdc` for Cursor),
-then symlinks selected Claude, Codex, Pi, opencode, Kilo Code, Grok, Cursor,
-Antigravity, and dsh config into their homes. It also writes the
-APImanac `catalog_root`, fetches `skill/SKILL.md` from
-`stanfish06/APImanac` into `apis/SKILL.md`, and links that file into each
-harness `skills/apimanac/` directory. Existing non-matching targets are moved to a
-timestamped `.backup-...` path unless `--force` is passed. Optional `gstack`
-and `career-ops` installation is disabled by default and forwarded through
-`--extras` when requested. Override the APImanac skill URL with
-`APIMANAC_SKILL_URL` (default:
-`https://raw.githubusercontent.com/stanfish06/APImanac/master/skill/SKILL.md`).
+[docs/architecture.md](../docs/architecture.md) lists what is installed where. Skills are not installed by this script; run `./skillquarium install` in `~/.agents`.
+
+## Other scripts
+
+- `test-install.sh`: installer tests, run with `make installer`
+- `test-amux-hooks.sh`: amux hook tests, called by `test-install.sh`
+- `kitesurf.sh`: adds the Kitesurf browser MCP server to Claude Code; needs `CF_API_TOKEN`
+- `statechart.sh`: installs the `statechart` skill from `cursor/plugins`
