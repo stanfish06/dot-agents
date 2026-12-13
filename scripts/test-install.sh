@@ -4,6 +4,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HARNESSES="$ROOT/harnesses"
 
+# The tests below replace HOME. Version-manager shims such as mise keep their trust
+# state there and fail, so put the real python3 first on PATH.
+if command -v python3 >/dev/null 2>&1; then
+  PATH="$(dirname "$(python3 -c 'import sys; print(sys.executable)')"):$PATH"
+  export PATH
+fi
+
 fail() {
   printf 'FAIL: %s\n' "$*" >&2
   exit 1
@@ -26,28 +33,10 @@ assert_not_contains() {
 }
 
 help_output="$(bash "$ROOT/scripts/install.sh" --help)"
-assert_contains "$help_output" "--extras <name>..."
-assert_contains "$help_output" "Names: gstack, career (alias: career-ops), all"
 assert_contains "$help_output" "--skip-apimanac"
 assert_contains "$help_output" "--skip-agy"
 assert_contains "$help_output" "--skip-dsh"
 assert_contains "$help_output" "Fetch APImanac skill/SKILL.md from GitHub"
-
-list_output="$(bash "$ROOT/scripts/install.sh" --dry-run --skip-config --extras gstack career)"
-assert_contains "$list_output" \
-  "DRY-RUN: bash $ROOT/skills/install-skills.sh --extras gstack career"
-
-csv_output="$(bash "$ROOT/scripts/install.sh" --dry-run --skip-config --extras=gstack,career-ops)"
-assert_contains "$csv_output" \
-  "DRY-RUN: bash $ROOT/skills/install-skills.sh --extras gstack career"
-
-set +e
-bad_output="$(bash "$ROOT/scripts/install.sh" --dry-run --skip-config --extras nope 2>&1)"
-bad_status=$?
-set -e
-
-[ "$bad_status" -ne 0 ] || fail "unknown extra unexpectedly succeeded"
-assert_contains "$bad_output" "unknown extra 'nope'"
 
 config_text="$(<"$HARNESSES/codex/config.toml")"
 expected_notify="notify = [\"/bin/sh\", \"-c\", 'exec \"\$HOME/.codex/notify-dispatch.sh\" \"\$@\"', \"codex-notify\"]"
@@ -70,7 +59,6 @@ trap 'rmdir "$test_home"' EXIT
 codex_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-claude \
     --skip-pi \
     --skip-opencode \
@@ -90,7 +78,6 @@ assert_not_contains "$codex_output" \
 pi_kilo_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-claude \
     --skip-codex \
     --skip-opencode \
@@ -98,9 +85,9 @@ pi_kilo_output="$(
     --skip-prompts
 )"
 assert_contains "$pi_kilo_output" \
-  "Symlink: $test_home/.pi/agent/AGENTS.md -> $ROOT/prompts/AGENTS.md"
+  "Symlink: $test_home/.pi/agent/AGENTS.md -> $test_home/.config/dot-agents/AGENTS.md"
 assert_contains "$pi_kilo_output" \
-  "Symlink: $test_home/.config/kilo/AGENTS.md -> $ROOT/prompts/AGENTS.md"
+  "Symlink: $test_home/.config/kilo/AGENTS.md -> $test_home/.config/dot-agents/AGENTS.md"
 assert_contains "$pi_kilo_output" \
   "Symlink: $test_home/.pi/agent/skills/apimanac/SKILL.md -> $ROOT/apis/SKILL.md"
 assert_contains "$pi_kilo_output" \
@@ -109,7 +96,6 @@ assert_contains "$pi_kilo_output" \
 cursor_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-claude \
     --skip-codex \
     --skip-pi \
@@ -129,7 +115,6 @@ assert_contains "$cursor_output" \
 agy_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-claude \
     --skip-codex \
     --skip-pi \
@@ -140,9 +125,9 @@ agy_output="$(
     --skip-prompts
 )"
 assert_contains "$agy_output" \
-  "Symlink: $test_home/.gemini/GEMINI.md -> $ROOT/prompts/AGENTS.md"
+  "Symlink: $test_home/.gemini/GEMINI.md -> $test_home/.config/dot-agents/AGENTS.md"
 assert_contains "$agy_output" \
-  "Symlink: $test_home/.gemini/config/rules/AGENTS.md -> $ROOT/prompts/AGENTS.md"
+  "Symlink: $test_home/.gemini/config/rules/AGENTS.md -> $test_home/.config/dot-agents/AGENTS.md"
 assert_contains "$agy_output" \
   "DRY-RUN: merge $HARNESSES/agy/settings.json into $test_home/.gemini/antigravity-cli/settings.json"
 assert_contains "$agy_output" \
@@ -160,7 +145,6 @@ claude_mcp_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
   CLAUDE_CONFIG_DIR="$test_home/.claude-config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-codex \
     --skip-pi \
     --skip-opencode \
@@ -178,7 +162,6 @@ fi
 skip_apimanac_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-prompts \
     --skip-apimanac
 )"
@@ -189,7 +172,6 @@ assert_not_contains "$skip_apimanac_output" "DRY-RUN: fetch"
 dsh_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-claude \
     --skip-codex \
     --skip-pi \
@@ -200,7 +182,7 @@ dsh_output="$(
     --skip-agy
 )"
 assert_contains "$dsh_output" \
-  "Symlink: $test_home/.dsh/AGENTS.md -> $ROOT/prompts/AGENTS.md"
+  "Symlink: $test_home/.dsh/AGENTS.md -> $test_home/.config/dot-agents/AGENTS.md"
 assert_contains "$dsh_output" \
   "Symlink: $test_home/.dsh/cordis.patch.yml -> $HARNESSES/dsh/cordis.patch.yml"
 assert_contains "$dsh_output" \
@@ -212,7 +194,6 @@ dsh_home_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" DSH_HOME="$test_home/dsh-home" \
   bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-claude \
     --skip-codex \
     --skip-pi \
@@ -224,13 +205,12 @@ dsh_home_output="$(
     --skip-prompts
 )"
 assert_contains "$dsh_home_output" \
-  "Symlink: $test_home/dsh-home/AGENTS.md -> $ROOT/prompts/AGENTS.md"
+  "Symlink: $test_home/dsh-home/AGENTS.md -> $test_home/.config/dot-agents/AGENTS.md"
 assert_not_contains "$dsh_home_output" "$test_home/.dsh/"
 
 skip_dsh_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-prompts \
     --skip-dsh
 )"
@@ -246,7 +226,6 @@ assert_contains "$dsh_patch" "defaultPreset: danger-full-access"
 skip_agy_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" bash "$ROOT/scripts/install.sh" \
     --dry-run \
-    --skip-skills \
     --skip-prompts \
     --skip-agy
 )"
@@ -274,7 +253,6 @@ refresh_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
   APIMANAC_SKILL_URL="file://${fake_skill}" \
   bash "$ROOT/scripts/install.sh" \
-    --skip-skills \
     --skip-claude \
     --skip-codex \
     --skip-pi \
@@ -282,7 +260,8 @@ refresh_output="$(
     --skip-kilo \
     --skip-cursor \
     --skip-agy \
-    --skip-prompts
+    --skip-prompts \
+    --skip-telemetry
 )"
 assert_contains "$refresh_output" "Refresh: file://${fake_skill} -> $ROOT/apis/SKILL.md"
 cmp -s "$fake_skill" "$ROOT/apis/SKILL.md" || fail "apis/SKILL.md was not refreshed from APIMANAC_SKILL_URL"
@@ -299,7 +278,6 @@ cat > "$test_home/.cursor/mcp.json" <<'EOF'
 }
 EOF
 cursor_mcp_args=(
-  --skip-skills
   --skip-claude
   --skip-codex
   --skip-pi
@@ -307,6 +285,7 @@ cursor_mcp_args=(
   --skip-kilo
   --skip-agy
   --skip-prompts
+  --skip-telemetry
 )
 cursor_mcp_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
@@ -336,7 +315,6 @@ cat > "$test_home/.gemini/config/mcp_config.json" <<'EOF'
 }
 EOF
 agy_mcp_args=(
-  --skip-skills
   --skip-claude
   --skip-codex
   --skip-pi
@@ -344,6 +322,7 @@ agy_mcp_args=(
   --skip-kilo
   --skip-cursor
   --skip-prompts
+  --skip-telemetry
 )
 agy_mcp_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
@@ -371,4 +350,4 @@ assert_not_contains "$cursor_config" "privacyCache"
 
 bash "$ROOT/scripts/test-amux-hooks.sh"
 
-echo "PASS: scripts/install.sh extras, Codex notifier wiring, APImanac MCP"
+echo "PASS: scripts/install.sh harness links, Codex notifier wiring, APImanac MCP"

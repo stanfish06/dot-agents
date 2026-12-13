@@ -11,7 +11,6 @@ AGENTS_SRC="${XDG_CONFIG_HOME:-$HOME/.config}/dot-agents/AGENTS.md"
 HARNESSES="$ROOT/harnesses"
 
 DRY_RUN=0
-SKIP_SKILLS=0
 SKIP_CONFIG=0
 SKIP_CLAUDE=0
 SKIP_CODEX=0
@@ -26,9 +25,6 @@ SKIP_APIMANAC=0
 SKIP_PROMPTS=0
 SKIP_TELEMETRY=0
 FORCE=0
-ALLOW_DIRTY_SKILLS=0
-EXTRA_GSTACK=0
-EXTRA_CAREER=0
 
 # Upstream skill text. Override with APIMANAC_SKILL_URL to pin or test.
 APIMANAC_SKILL_URL="${APIMANAC_SKILL_URL:-https://raw.githubusercontent.com/stanfish06/APImanac/master/skill/SKILL.md}"
@@ -46,7 +42,6 @@ Install this dot-agents checkout into the current user's agent homes.
 
 Options:
   --dry-run             Print actions without changing files.
-  --skip-skills         Do not run skills/install-skills.sh.
   --skip-config         Do not symlink Claude/Codex/Pi/opencode/Kilo/Grok/Cursor/dsh config.
   --skip-claude         Do not symlink Claude config.
   --skip-codex          Do not symlink Codex config.
@@ -62,18 +57,10 @@ Options:
                         or register the APImanac MCP server.
   --skip-prompts        Do not install prompts/live-prompts/*.md.
   --skip-telemetry      Do not install the harness-telemetry CLI with uv.
-  --extras <name>...    Install optional skill extras.
-                        Names: gstack, career (alias: career-ops), all
-  --extras=<csv>        Comma-separated form (e.g. --extras=gstack,career).
   --force               Replace existing non-matching targets without backups.
-  --allow-dirty-skills  Run skills/install-skills.sh even if the submodule is dirty.
   -h, --help            Show this help.
 
 Default behavior:
-  - Initialize the skills submodule.
-  - Run skills/install-skills.sh, which delegates skill installation to Vercel's
-    skills CLI and installs graphify. gstack and career-ops are skipped unless
-    selected with --extras.
   - Append optional gitignored root host.md to prompts/AGENTS.md and write the
     combined file to $XDG_CONFIG_HOME/dot-agents/AGENTS.md (default
     ~/.config/dot-agents/AGENTS.md). Symlink it to each harness's global
@@ -86,38 +73,15 @@ Default behavior:
     ~/.cursor/mcp.json for Cursor, symlinked config for Codex/opencode/Kilo/dsh.
   - Install live prompts into each agent's native prompt/command surface.
   - Move any existing non-matching target to TARGET.backup-<timestamp>.
+
+Skills are not installed here. They come from the skillquarium vault in ~/.agents;
+run `./skillquarium install` there.
 EOF
-}
-
-enable_extra() {
-  local name="${1//[[:space:]]/}"
-
-  [ -n "$name" ] || return 0
-  case "$name" in
-    gstack) EXTRA_GSTACK=1 ;;
-    career|career-ops) EXTRA_CAREER=1 ;;
-    all)
-      EXTRA_GSTACK=1
-      EXTRA_CAREER=1
-      ;;
-    *) die "unknown extra '$name' (expected: gstack, career, all)" ;;
-  esac
-}
-
-enable_extras_csv() {
-  local csv="${1//,/ }"
-  local name
-
-  # shellcheck disable=SC2086
-  for name in $csv; do
-    enable_extra "$name"
-  done
 }
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
-    --skip-skills) SKIP_SKILLS=1 ;;
     --skip-config) SKIP_CONFIG=1 ;;
     --skip-claude) SKIP_CLAUDE=1 ;;
     --skip-codex) SKIP_CODEX=1 ;;
@@ -131,25 +95,7 @@ while [ "$#" -gt 0 ]; do
     --skip-apimanac) SKIP_APIMANAC=1 ;;
     --skip-prompts) SKIP_PROMPTS=1 ;;
     --skip-telemetry) SKIP_TELEMETRY=1 ;;
-    --extras)
-      shift
-      if [ "$#" -eq 0 ] || [[ "$1" == -* ]]; then
-        die "--extras requires at least one name (gstack, career, all)"
-      fi
-      while [ "$#" -gt 0 ] && [[ "$1" != -* ]]; do
-        enable_extras_csv "$1"
-        shift
-      done
-      continue
-      ;;
-    --extras=*)
-      value="${1#--extras=}"
-      [ -n "$value" ] ||
-        die "--extras= requires at least one name (gstack, career, all)"
-      enable_extras_csv "$value"
-      ;;
     --force) FORCE=1 ;;
-    --allow-dirty-skills) ALLOW_DIRTY_SKILLS=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -330,36 +276,6 @@ install_live_prompts() {
   if [ "$found" -eq 0 ]; then
     log "Skip: $agent live prompts (no .md files)"
   fi
-}
-
-skills_tree_dirty() {
-  ! git -C "$ROOT/skills" diff --quiet ||
-    ! git -C "$ROOT/skills" diff --cached --quiet ||
-    [ -n "$(git -C "$ROOT/skills" status --short --untracked-files=all)" ]
-}
-
-install_skills() {
-  local install_args=()
-
-  if [ "$EXTRA_GSTACK" -eq 1 ] || [ "$EXTRA_CAREER" -eq 1 ]; then
-    install_args+=(--extras)
-    [ "$EXTRA_GSTACK" -eq 0 ] || install_args+=(gstack)
-    [ "$EXTRA_CAREER" -eq 0 ] || install_args+=(career)
-  fi
-
-  log "==> Skills"
-  run git -C "$ROOT" submodule update --init --recursive skills
-
-  if [ "$DRY_RUN" -eq 1 ]; then
-    run bash "$ROOT/skills/install-skills.sh" "${install_args[@]}"
-    return 0
-  fi
-
-  if skills_tree_dirty && [ "$ALLOW_DIRTY_SKILLS" -ne 1 ]; then
-    die "skills submodule has uncommitted changes; commit/stash them or rerun with --skip-skills/--allow-dirty-skills"
-  fi
-
-  bash "$ROOT/skills/install-skills.sh" "${install_args[@]}"
 }
 
 install_claude() {
@@ -773,7 +689,7 @@ install_apimanac() {
   install_apimanac_config
 
   # Link the skill into each selected harness. Do not put it in
-  # ~/.agents/skills — that tree is the skillquarium submodule checkout.
+  # ~/.agents/skills — that tree is the skillquarium vault checkout.
   if [ "$SKIP_CLAUDE" -eq 0 ]; then
     install_apimanac_skill "$HOME/.claude/skills/apimanac"
   fi
@@ -936,12 +852,6 @@ install_telemetry() {
 }
 
 main() {
-  if [ "$SKIP_SKILLS" -eq 0 ]; then
-    install_skills
-  else
-    log "Skip: skills"
-  fi
-
   if [ "$SKIP_CONFIG" -eq 1 ]; then
     log "Skip: config"
     return 0

@@ -2,8 +2,8 @@
 # agent-skills session start hook
 # Injects the using-agent-skills meta-skill into every new session
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-SKILLS_DIR="$(dirname "$SCRIPT_DIR")/skills"
+# The skillquarium vault holds the skills; set SKILLS_DIR to read another folder.
+SKILLS_DIR="${SKILLS_DIR:-$HOME/.agents/skills}"
 META_SKILL="$SKILLS_DIR/using-agent-skills/SKILL.md"
 
 if ! command -v jq >/dev/null 2>&1; then
