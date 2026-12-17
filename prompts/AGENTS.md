@@ -27,6 +27,7 @@
 - When you are working with the user in the terminal, and the output involves math formulas, do not output in latex as it wont render, respond in plain-text math instead.
 - When building UI clients, check if browser-use and end-to-end testing are useful at first, if taking snapshots, interacting with UI components, and doing end-to-end testing are not doable, stop immediately and set these up with the user. Before delivering UI changes, visual verification must be done, any features not visually verified are none verified and shouldnt be delivered.
 - When dispatch subagent for web search, make sure that it not only returns research summary but also critical source pieces (e.g. math formula, code, original sentences, and links). Importantly, if the site/file is from a trusted/official source, do not paraphrase critical information when generating research summary. The accuracy and precision of the research information is way more important than the amount.
+- When creating/editing figures/slides/videos, visual verification must be done, any layout/size/color issues must be recursively fixed and re-verified before ending the turn.
 
 ## Dev
 
