@@ -137,6 +137,7 @@
     - Before deleting a git branch, double-check that none of the existing PRs are based on that branch. Before and after deleting each remote branch, check that open PRs stay open. If some PRs get auto-closed due to an accidental branch deletion, immediately reopen them and base them on top of another appropriate branch.
     - Do not automatically link other open source projects' issues/prs when creating issues/prs in the user's own project as it will appear in other projects' threads, which annoy people. You must confirm it with the user.
     - When creating pr body, have a `Why the change` section and a `Change outline` section with `diff` blocks to show the changes in project files and critical code spots. Use stacked pr (with `gh` cli) to break large changes to separate prs, see [Quickstart for stacked pull requests](https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart) for instruction.
+    - If a pr branch is dedicated for a feature/bug, you should delete the local and remote pr branch on-merge (e.g. `gh pr merge --delete-branch=true`)
 
 ## Skills
 
