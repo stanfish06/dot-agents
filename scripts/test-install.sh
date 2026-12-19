@@ -36,7 +36,9 @@ help_output="$(bash "$ROOT/scripts/install.sh" --help)"
 assert_contains "$help_output" "--skip-apimanac"
 assert_contains "$help_output" "--skip-agy"
 assert_contains "$help_output" "--skip-dsh"
+assert_contains "$help_output" "--skip-agentdoc"
 assert_contains "$help_output" "Fetch APImanac skill/SKILL.md from GitHub"
+assert_contains "$help_output" "Clone stanfish06/AgentDoc"
 
 config_text="$(<"$HARNESSES/codex/config.toml")"
 expected_notify="notify = [\"/bin/sh\", \"-c\", 'exec \"\$HOME/.codex/notify-dispatch.sh\" \"\$@\"', \"codex-notify\"]"
@@ -261,7 +263,8 @@ refresh_output="$(
     --skip-cursor \
     --skip-agy \
     --skip-prompts \
-    --skip-telemetry
+    --skip-telemetry \
+    --skip-agentdoc
 )"
 assert_contains "$refresh_output" "Refresh: file://${fake_skill} -> $ROOT/apis/SKILL.md"
 cmp -s "$fake_skill" "$ROOT/apis/SKILL.md" || fail "apis/SKILL.md was not refreshed from APIMANAC_SKILL_URL"
@@ -286,6 +289,7 @@ cursor_mcp_args=(
   --skip-agy
   --skip-prompts
   --skip-telemetry
+  --skip-agentdoc
 )
 cursor_mcp_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
@@ -323,6 +327,7 @@ agy_mcp_args=(
   --skip-cursor
   --skip-prompts
   --skip-telemetry
+  --skip-agentdoc
 )
 agy_mcp_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
@@ -347,6 +352,48 @@ assert_contains "$cursor_config" '"approvalMode": "unrestricted"'
 assert_not_contains "$cursor_config" "authInfo"
 assert_not_contains "$cursor_config" "authCacheKey"
 assert_not_contains "$cursor_config" "privacyCache"
+
+agentdoc_skips=(
+  --dry-run
+  --skip-claude
+  --skip-codex
+  --skip-pi
+  --skip-opencode
+  --skip-kilo
+  --skip-grok
+  --skip-cursor
+  --skip-agy
+  --skip-dsh
+  --skip-apimanac
+  --skip-prompts
+  --skip-telemetry
+)
+agentdoc_dir="$test_home/agentdoc-checkout"
+agentdoc_output="$(
+  HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
+  AGENTDOC_DIR="$agentdoc_dir" \
+  bash "$ROOT/scripts/install.sh" "${agentdoc_skips[@]}"
+)"
+assert_contains "$agentdoc_output" "git clone https://github.com/stanfish06/AgentDoc.git"
+assert_contains "$agentdoc_output" "AGENTDOC_INSTALL_FORCE=1 $agentdoc_dir/scripts/install.sh"
+assert_not_contains "$agentdoc_output" "pull --ff-only"
+
+mkdir -p "$agentdoc_dir/.git"
+agentdoc_pull="$(
+  HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
+  AGENTDOC_DIR="$agentdoc_dir" \
+  bash "$ROOT/scripts/install.sh" "${agentdoc_skips[@]}"
+)"
+assert_contains "$agentdoc_pull" "pull --ff-only"
+assert_contains "$agentdoc_pull" "AGENTDOC_INSTALL_FORCE=1 $agentdoc_dir/scripts/install.sh"
+assert_not_contains "$agentdoc_pull" "git clone"
+
+skip_agentdoc_output="$(
+  HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
+  bash "$ROOT/scripts/install.sh" --dry-run --skip-prompts --skip-agentdoc
+)"
+assert_contains "$skip_agentdoc_output" "Skip: agentdoc"
+assert_not_contains "$skip_agentdoc_output" "AgentDoc.git"
 
 bash "$ROOT/scripts/test-amux-hooks.sh"
 

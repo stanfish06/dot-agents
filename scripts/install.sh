@@ -24,10 +24,14 @@ SKIP_DSH=0
 SKIP_APIMANAC=0
 SKIP_PROMPTS=0
 SKIP_TELEMETRY=0
+SKIP_AGENTDOC=0
 FORCE=0
 
 # Upstream skill text. Override with APIMANAC_SKILL_URL to pin or test.
 APIMANAC_SKILL_URL="${APIMANAC_SKILL_URL:-https://raw.githubusercontent.com/stanfish06/APImanac/master/skill/SKILL.md}"
+# Doc-layout CLI. Override the remote or the checkout to pin or test.
+AGENTDOC_REPO="${AGENTDOC_REPO:-https://github.com/stanfish06/AgentDoc.git}"
+AGENTDOC_DIR="${AGENTDOC_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/dot-agents/AgentDoc}"
 
 die() {
   echo "ERROR: $*" >&2
@@ -57,6 +61,7 @@ Options:
                         or register the APImanac MCP server.
   --skip-prompts        Do not install prompts/live-prompts/*.md.
   --skip-telemetry      Do not install the harness-telemetry CLI with uv.
+  --skip-agentdoc       Do not clone stanfish06/AgentDoc or install its CLI.
   --force               Replace existing non-matching targets without backups.
   -h, --help            Show this help.
 
@@ -72,6 +77,8 @@ Default behavior:
   - Register the `apimanac mcp` stdio server: user scope for Claude,
     ~/.cursor/mcp.json for Cursor, symlinked config for Codex/opencode/Kilo/dsh.
   - Install live prompts into each agent's native prompt/command surface.
+  - Clone stanfish06/AgentDoc and run its install script. Set AGENTDOC_REPO
+    or AGENTDOC_DIR to use another remote or checkout.
   - Move any existing non-matching target to TARGET.backup-<timestamp>.
 
 Skills are not installed here. They come from the skillquarium vault in ~/.agents;
@@ -95,6 +102,7 @@ while [ "$#" -gt 0 ]; do
     --skip-apimanac) SKIP_APIMANAC=1 ;;
     --skip-prompts) SKIP_PROMPTS=1 ;;
     --skip-telemetry) SKIP_TELEMETRY=1 ;;
+    --skip-agentdoc) SKIP_AGENTDOC=1 ;;
     --force) FORCE=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
@@ -851,6 +859,28 @@ install_telemetry() {
   run uv tool install --quiet --editable --reinstall "$ROOT/harness-telemetry"
 }
 
+install_agentdoc() {
+  log "==> agentdoc"
+  if ! command -v git >/dev/null 2>&1; then
+    log "Skip: agentdoc (git not on PATH)"
+    return 0
+  fi
+  if [ -d "$AGENTDOC_DIR/.git" ]; then
+    run git -C "$AGENTDOC_DIR" pull --ff-only
+  elif [ -e "$AGENTDOC_DIR" ]; then
+    die "agentdoc checkout path exists and is not a git repo: $AGENTDOC_DIR"
+  else
+    run mkdir -p "$(dirname "$AGENTDOC_DIR")"
+    run git clone "$AGENTDOC_REPO" "$AGENTDOC_DIR"
+  fi
+  # AgentDoc's installer leaves a wrapper that points outside its checkout unless this is set.
+  if [ "$DRY_RUN" -eq 1 ]; then
+    log "DRY-RUN: AGENTDOC_INSTALL_FORCE=1 $AGENTDOC_DIR/scripts/install.sh"
+    return 0
+  fi
+  AGENTDOC_INSTALL_FORCE=1 bash "$AGENTDOC_DIR/scripts/install.sh"
+}
+
 main() {
   if [ "$SKIP_CONFIG" -eq 1 ]; then
     log "Skip: config"
@@ -923,6 +953,12 @@ main() {
     install_telemetry
   else
     log "Skip: harness-telemetry"
+  fi
+
+  if [ "$SKIP_AGENTDOC" -eq 0 ]; then
+    install_agentdoc
+  else
+    log "Skip: agentdoc"
   fi
 }
 

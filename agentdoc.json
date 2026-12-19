@@ -23,10 +23,6 @@
     {
       "path": "harness-telemetry",
       "stack": "Python, uv, DuckDB"
-    },
-    {
-      "path": "spec/agentdoc",
-      "stack": "TypeScript, bun"
     }
   ],
   "skip": [

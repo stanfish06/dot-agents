@@ -88,7 +88,7 @@ Consequences: `host.md` is not backed up by git. Run the installer again after e
 
 Context: The README had grown to hold the layout, install targets and tool manuals, and the root `AGENTS.md` repeated much of it.
 
-Decision: Use the layout from `spec/agentdoc/`: a short root `AGENTS.md`, one per module, and shared docs checked by `agentdoc check`. The README covers installation and links out.
+Decision: A short root `AGENTS.md`, one per module, and shared docs checked by `agentdoc check`. The README covers installation and links out. The CLI used to be vendored in this repo; `scripts/install.sh` now clones stanfish06/AgentDoc and installs it instead.
 
 Alternatives:
 

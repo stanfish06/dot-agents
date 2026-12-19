@@ -6,15 +6,15 @@ Reference repos were inspected with `opensrc` on 2026-06-12.
 
 ## Reference layouts
 
-`addyosmani/agent-skills` keeps portable skills in `skills/`, Claude slash
-commands in `.claude/commands/`, plugin metadata in `.claude-plugin/`, reusable
+`addyosmani/agent-skills` keeps portable skills in a `skills` directory, Claude slash
+commands in .claude/commands, plugin metadata in `.claude-plugin`, reusable
 personas in `agents/`, future automation in `hooks/`, validation in `scripts/`,
 and setup docs in `docs/`.
 
 `obra/superpowers` uses a similar split but is more explicitly multi-harness:
-root `AGENTS.md`/`CLAUDE.md` instructions, `.claude-plugin/`, `.codex-plugin/`,
-`.cursor-plugin/`, `.opencode/`, `skills/`, `hooks/`, `scripts/`, `docs/`, and
-`tests/`. Its Codex plugin manifest points Codex at `./skills/` while UI metadata
+root `AGENTS.md`/`CLAUDE.md` instructions, `.claude-plugin`, `.codex-plugin`,
+`.cursor-plugin`, `.opencode`, a `skills` directory, `hooks/`, `scripts/`, `docs/`, and
+`tests`. Its Codex plugin manifest points Codex at that skills directory while UI metadata
 lives beside it.
 
 The useful shared pattern is separation by responsibility:
@@ -63,9 +63,9 @@ Imported from `bytedance/deer-flow` 2.0 (MIT):
 Imported from `stanfish06/my-configs`:
 
 - Claude notification and stop-summary hook behavior from
-  `claude/settings.json` and `claude/stop-summary.sh`.
+  `claude/settings.json` and claude/stop-summary.sh.
 - Codex stop-summary hook behavior from `codex/hooks.json` and
-  `codex/stop-summary-claude.sh`.
+  codex/stop-summary-claude.sh.
 - Pi agent theme, `harnesses/pi-agent/themes/mypi.json`. The opencode theme is the
   same theme in opencode's format.
 
@@ -112,3 +112,10 @@ Intentionally excluded:
   brain histories/transcripts, jetski state, and logs.
 - histories, sessions, logs, shell snapshots, browser/computer-use state,
   generated images, plugin caches, SQLite databases, and temp folders.
+
+## AgentDoc
+
+The doc-layout CLI is not in this repo. `scripts/install.sh` clones
+[stanfish06/AgentDoc](https://github.com/stanfish06/AgentDoc) and runs that
+checkout's install script. A previous copy in this repo was removed when the
+CLI moved to its own repository.

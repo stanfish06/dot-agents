@@ -1,10 +1,10 @@
 # scripts
 
-The installer and its tests. Read `docs/architecture.md` (Global instructions, Install targets, APImanac, Failure handling) and records D1 to D4 and D6 in `docs/design.md`.
+The installer and its tests. Read `docs/architecture.md` (Global instructions, Install targets, APImanac, Agentdoc, Failure handling) and records D1 to D4 and D6 in `docs/design.md`.
 
 ## Layout
 
-- `install.sh`: one `install_<agent>` function per agent, plus APImanac and telemetry steps
+- `install.sh`: one `install_<agent>` function per agent, plus APImanac, telemetry, and AgentDoc steps
 - `test-install.sh`: installer tests; also runs `test-amux-hooks.sh`
 - `kitesurf.sh`, `statechart.sh`: one-off setup helpers that the installer does not call
 

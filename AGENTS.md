@@ -11,7 +11,6 @@ Read a module's `AGENTS.md` before editing in it.
 - `hooks/`: bash hook scripts
 - `apis/`: APImanac catalog, YAML
 - `harness-telemetry/`: Python, uv, DuckDB
-- `spec/agentdoc/`: TypeScript, bun
 
 Other folders:
 

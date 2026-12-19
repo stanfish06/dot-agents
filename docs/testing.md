@@ -14,13 +14,12 @@ The checks for every module. Commands are `Makefile` targets run from the repo r
 | Installer | bash | Installer output, config wiring, MCP merges, amux hook events | `make installer` |
 | Hooks | bash, node | Hook payloads and the simplify-ignore filter | `make hooks` |
 | Telemetry | ruff, ty | Format, lint and types of `harness-telemetry/` | `make telemetry` |
-| agentdoc | bun, tsc, oxlint, oxfmt | Tests, types, lint and format of `spec/agentdoc/` | `make agentdoc` |
 
-`harness-telemetry/` has no unit tests.
+`harness-telemetry/` has no unit tests. The `agentdoc` CLI is checked in its own repository.
 
 ## Environment
 
-- `agentdoc` must be on `PATH`: run `./spec/agentdoc/scripts/install.sh` once.
+- `agentdoc` must be on `PATH`. `scripts/install.sh` clones stanfish06/AgentDoc and installs it. `--skip-agentdoc` leaves it out.
 - `make hooks` reads the `using-agent-skills` skill from `~/.agents/skills`. Set `SKILLS_DIR` to use another folder.
 - `make installer` installs into a temporary home folder. It replaces `apis/SKILL.md` while it runs and restores it on exit.
 
