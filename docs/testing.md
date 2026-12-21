@@ -19,7 +19,7 @@ The checks for every module. Commands are `Makefile` targets run from the repo r
 
 ## Environment
 
-- `agentdoc` must be on `PATH`. `scripts/install.sh` clones stanfish06/AgentDoc and installs it. `--skip-agentdoc` leaves it out.
+- `agentdoc` must be on `PATH`. `scripts/install.sh` installs it from npm. `--skip-agentdoc` leaves it out.
 - `make hooks` reads the `using-agent-skills` skill from `~/.agents/skills`. Set `SKILLS_DIR` to use another folder.
 - `make installer` installs into a temporary home folder. It replaces `apis/SKILL.md` while it runs and restores it on exit.
 

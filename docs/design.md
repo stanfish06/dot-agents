@@ -88,7 +88,7 @@ Consequences: `host.md` is not backed up by git. Run the installer again after e
 
 Context: The README had grown to hold the layout, install targets and tool manuals, and the root `AGENTS.md` repeated much of it.
 
-Decision: A short root `AGENTS.md`, one per module, and shared docs checked by `agentdoc check`. The README covers installation and links out. The CLI used to be vendored in this repo; `scripts/install.sh` now clones stanfish06/AgentDoc and installs it instead.
+Decision: A short root `AGENTS.md`, one per module, and shared docs checked by `agentdoc check`. The README covers installation and links out. The CLI used to be vendored in this repo, and later `scripts/install.sh` cloned stanfish06/AgentDoc and built it with Bun and lake. The installer now installs the npm package `@stanfish06/agentdoc` instead, which needs only Node.js.
 
 Alternatives:
 

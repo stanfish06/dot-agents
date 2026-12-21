@@ -12,7 +12,7 @@ You need git, curl, and python3. These are optional:
 
 - [uv](https://docs.astral.sh/uv/), to install the `harness-telemetry` CLI
 - [APImanac](https://github.com/stanfish06/APImanac), for the API catalog and its MCP server. Pass `--skip-apimanac` if you don't use it
-- [AgentDoc](https://github.com/stanfish06/AgentDoc), for the doc-layout CLI. Needs [Bun](https://bun.sh) and lake (elan). Pass `--skip-agentdoc` to leave it out
+- [agentdoc](https://www.npmjs.com/package/@stanfish06/agentdoc), for the doc-layout CLI. Needs npm and Node.js 22 or later. Pass `--skip-agentdoc` to leave it out
 
 Preview first, then install:
 
@@ -41,7 +41,7 @@ To add instructions for one machine only, copy `host.md.example` to `host.md`, e
 ### Tools
 
 - [harness-telemetry](./harness-telemetry/README.md) reports tool calls, skill use, and tokens from local agent session logs
-- [agentdoc](https://github.com/stanfish06/AgentDoc) creates and checks the `AGENTS.md` and docs layout of a project. The installer clones it and runs its install script
+- [agentdoc](https://github.com/stanfish06/AgentDoc) creates and checks the `AGENTS.md` and docs layout of a project. The installer installs it from npm
 - [claude-local](./docs/harnesses-local-model.md) runs Claude Code against a llama.cpp server
 
 ### Development

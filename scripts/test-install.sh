@@ -38,7 +38,7 @@ assert_contains "$help_output" "--skip-agy"
 assert_contains "$help_output" "--skip-dsh"
 assert_contains "$help_output" "--skip-agentdoc"
 assert_contains "$help_output" "Fetch APImanac skill/SKILL.md from GitHub"
-assert_contains "$help_output" "Clone stanfish06/AgentDoc"
+assert_contains "$help_output" "npm install --global @stanfish06/agentdoc"
 
 config_text="$(<"$HARNESSES/codex/config.toml")"
 expected_notify="notify = [\"/bin/sh\", \"-c\", 'exec \"\$HOME/.codex/notify-dispatch.sh\" \"\$@\"', \"codex-notify\"]"
@@ -368,32 +368,26 @@ agentdoc_skips=(
   --skip-prompts
   --skip-telemetry
 )
-agentdoc_dir="$test_home/agentdoc-checkout"
 agentdoc_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
-  AGENTDOC_DIR="$agentdoc_dir" \
   bash "$ROOT/scripts/install.sh" "${agentdoc_skips[@]}"
 )"
-assert_contains "$agentdoc_output" "git clone https://github.com/stanfish06/AgentDoc.git"
-assert_contains "$agentdoc_output" "AGENTDOC_INSTALL_FORCE=1 $agentdoc_dir/scripts/install.sh"
-assert_not_contains "$agentdoc_output" "pull --ff-only"
+assert_contains "$agentdoc_output" "DRY-RUN: npm install --global @stanfish06/agentdoc"
+assert_not_contains "$agentdoc_output" "git clone"
 
-mkdir -p "$agentdoc_dir/.git"
-agentdoc_pull="$(
+agentdoc_pinned="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
-  AGENTDOC_DIR="$agentdoc_dir" \
+  AGENTDOC_PACKAGE="@stanfish06/agentdoc@0.3.1" \
   bash "$ROOT/scripts/install.sh" "${agentdoc_skips[@]}"
 )"
-assert_contains "$agentdoc_pull" "pull --ff-only"
-assert_contains "$agentdoc_pull" "AGENTDOC_INSTALL_FORCE=1 $agentdoc_dir/scripts/install.sh"
-assert_not_contains "$agentdoc_pull" "git clone"
+assert_contains "$agentdoc_pinned" "DRY-RUN: npm install --global @stanfish06/agentdoc@0.3.1"
 
 skip_agentdoc_output="$(
   HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
   bash "$ROOT/scripts/install.sh" --dry-run --skip-prompts --skip-agentdoc
 )"
 assert_contains "$skip_agentdoc_output" "Skip: agentdoc"
-assert_not_contains "$skip_agentdoc_output" "AgentDoc.git"
+assert_not_contains "$skip_agentdoc_output" "npm install --global"
 
 bash "$ROOT/scripts/test-amux-hooks.sh"
 

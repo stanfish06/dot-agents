@@ -82,9 +82,9 @@ The installer does three things for [APImanac](https://github.com/stanfish06/API
 
 ## Agentdoc
 
-The installer clones [stanfish06/AgentDoc](https://github.com/stanfish06/AgentDoc) into `$XDG_DATA_HOME/dot-agents/AgentDoc` (default `~/.local/share/dot-agents/AgentDoc`). An existing checkout is updated with `git pull --ff-only`. A path that exists and is not a git checkout stops the install. That checkout's `scripts/install.sh` then installs the `agentdoc` CLI, and replaces a wrapper that already points at another checkout.
+The installer runs `npm install --global @stanfish06/agentdoc`, which installs the [agentdoc](https://www.npmjs.com/package/@stanfish06/agentdoc) CLI from npm, or updates it to the latest version. The package needs Node.js 22 or later. It does not include the Lean checker, so `agentdoc check` warns that claim fences are unchecked when a doc has one; this repo has none.
 
-`AGENTDOC_REPO` and `AGENTDOC_DIR` override the remote and the checkout path. `--skip-agentdoc` skips the step. A missing `git` skips it and prints a line saying so.
+`AGENTDOC_PACKAGE` overrides the package spec, for example to pin `@stanfish06/agentdoc@0.3.1`. `--skip-agentdoc` skips the step. A missing `npm` skips it and prints a line saying so. After the install, the installer warns when the `agentdoc` found on `PATH` is not the npm one, as happens when a wrapper from the earlier clone-based install is still in `~/.local/bin`.
 
 ## Storage
 
@@ -113,7 +113,7 @@ Keys are never committed. Kilo Code reads `OPENROUTER_API_KEY` from the environm
 ## Failure handling
 
 - A different file at a target path is renamed to a backup. With `--force` it is deleted instead. A dangling symlink is removed.
-- A missing `claude`, `python3`, `uv` or `git` skips the step that needs it and prints a line saying so.
+- A missing `claude`, `python3`, `uv` or `npm` skips the step that needs it and prints a line saying so.
 - A failed download of the APImanac skill stops the install. Agent config is already in place by then; the MCP and telemetry steps have not run.
-- A failed clone, pull, or AgentDoc install stops the install. Agent config, the MCP server, and telemetry are already in place by then.
+- A failed `npm install` of agentdoc stops the install. Agent config, the MCP server, and telemetry are already in place by then.
 - A Cursor or Antigravity JSON file that does not parse is renamed to a backup and written again.

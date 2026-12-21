@@ -115,7 +115,7 @@ Intentionally excluded:
 
 ## AgentDoc
 
-The doc-layout CLI is not in this repo. `scripts/install.sh` clones
-[stanfish06/AgentDoc](https://github.com/stanfish06/AgentDoc) and runs that
-checkout's install script. A previous copy in this repo was removed when the
-CLI moved to its own repository.
+The doc-layout CLI is not in this repo. `scripts/install.sh` installs the npm
+package `@stanfish06/agentdoc`, published from
+[stanfish06/AgentDoc](https://github.com/stanfish06/AgentDoc). A previous copy
+in this repo was removed when the CLI moved to its own repository.

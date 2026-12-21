@@ -29,9 +29,8 @@ FORCE=0
 
 # Upstream skill text. Override with APIMANAC_SKILL_URL to pin or test.
 APIMANAC_SKILL_URL="${APIMANAC_SKILL_URL:-https://raw.githubusercontent.com/stanfish06/APImanac/master/skill/SKILL.md}"
-# Doc-layout CLI. Override the remote or the checkout to pin or test.
-AGENTDOC_REPO="${AGENTDOC_REPO:-https://github.com/stanfish06/AgentDoc.git}"
-AGENTDOC_DIR="${AGENTDOC_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/dot-agents/AgentDoc}"
+# Doc-layout CLI on npm. Override to pin a version or test another package.
+AGENTDOC_PACKAGE="${AGENTDOC_PACKAGE:-@stanfish06/agentdoc}"
 
 die() {
   echo "ERROR: $*" >&2
@@ -61,7 +60,7 @@ Options:
                         or register the APImanac MCP server.
   --skip-prompts        Do not install prompts/live-prompts/*.md.
   --skip-telemetry      Do not install the harness-telemetry CLI with uv.
-  --skip-agentdoc       Do not clone stanfish06/AgentDoc or install its CLI.
+  --skip-agentdoc       Do not install the agentdoc CLI from npm.
   --force               Replace existing non-matching targets without backups.
   -h, --help            Show this help.
 
@@ -77,8 +76,8 @@ Default behavior:
   - Register the `apimanac mcp` stdio server: user scope for Claude,
     ~/.cursor/mcp.json for Cursor, symlinked config for Codex/opencode/Kilo/dsh.
   - Install live prompts into each agent's native prompt/command surface.
-  - Clone stanfish06/AgentDoc and run its install script. Set AGENTDOC_REPO
-    or AGENTDOC_DIR to use another remote or checkout.
+  - Install the agentdoc CLI with npm install --global @stanfish06/agentdoc.
+    Set AGENTDOC_PACKAGE to pin a version or use another package.
   - Move any existing non-matching target to TARGET.backup-<timestamp>.
 
 Skills are not installed here. They come from the skillquarium vault in ~/.agents;
@@ -861,24 +860,21 @@ install_telemetry() {
 
 install_agentdoc() {
   log "==> agentdoc"
-  if ! command -v git >/dev/null 2>&1; then
-    log "Skip: agentdoc (git not on PATH)"
+  if ! command -v npm >/dev/null 2>&1; then
+    log "Skip: agentdoc (npm not on PATH)"
     return 0
   fi
-  if [ -d "$AGENTDOC_DIR/.git" ]; then
-    run git -C "$AGENTDOC_DIR" pull --ff-only
-  elif [ -e "$AGENTDOC_DIR" ]; then
-    die "agentdoc checkout path exists and is not a git repo: $AGENTDOC_DIR"
-  else
-    run mkdir -p "$(dirname "$AGENTDOC_DIR")"
-    run git clone "$AGENTDOC_REPO" "$AGENTDOC_DIR"
-  fi
-  # AgentDoc's installer leaves a wrapper that points outside its checkout unless this is set.
+  run npm install --global "$AGENTDOC_PACKAGE"
   if [ "$DRY_RUN" -eq 1 ]; then
-    log "DRY-RUN: AGENTDOC_INSTALL_FORCE=1 $AGENTDOC_DIR/scripts/install.sh"
     return 0
   fi
-  AGENTDOC_INSTALL_FORCE=1 bash "$AGENTDOC_DIR/scripts/install.sh"
+  # An agentdoc earlier on PATH, such as a wrapper left by the old clone-based install, hides the npm one.
+  local npm_bin found
+  npm_bin="$(npm prefix --global)/bin/agentdoc"
+  found="$(command -v agentdoc || true)"
+  if [ "$found" != "$npm_bin" ]; then
+    log "WARN: agentdoc on PATH is ${found:-missing}, not $npm_bin; remove the other copy or put $(dirname "$npm_bin") first on PATH"
+  fi
 }
 
 main() {
